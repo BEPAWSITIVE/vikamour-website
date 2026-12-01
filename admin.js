@@ -215,7 +215,9 @@
     const picker = document.getElementById('adminSectionPicker');
     if (!picker) return;
 
-    const list = Object.values(ADMIN_STATE.sections).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+    const list = Object.values(ADMIN_STATE.sections)
+      .filter(sec => sec.key !== 'announcement_bar')
+      .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
     picker.innerHTML = list.map(sec => `
       <button type="button" class="section-picker-item ${sec.key === ADMIN_STATE.activeSectionKey ? 'active' : ''}" data-section-key="${escapeHTML(sec.key)}">
         <div class="picker-item-top">
