@@ -262,20 +262,31 @@ function initSearch() {
   if (searchInput) {
     searchInput.addEventListener('input', (e) => {
       state.filters.searchQuery = e.target.value.trim().toLowerCase();
-      if (state.filters.searchQuery) {
-        clearBtn.classList.add('visible');
-      } else {
-        clearBtn.classList.remove('visible');
+      if (clearBtn) {
+        clearBtn.classList.toggle('visible', state.filters.searchQuery.length > 0);
       }
       applyFilters();
     });
 
-    clearBtn.addEventListener('click', () => {
-      searchInput.value = '';
-      state.filters.searchQuery = '';
-      clearBtn.classList.remove('visible');
-      applyFilters();
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        state.filters.searchQuery = searchInput.value.trim().toLowerCase();
+        applyFilters();
+        const grid = document.getElementById('productsGrid');
+        if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     });
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        state.filters.searchQuery = '';
+        clearBtn.classList.remove('visible');
+        applyFilters();
+        searchInput.focus();
+      });
+    }
   }
 }
 
@@ -405,15 +416,20 @@ function applyFilters() {
     list = list.filter(item => item.price <= state.filters.maxPrice);
   }
 
-  // 6. Search Query
+  // 6. Search Query (Tokenized multi-field matching)
   if (state.filters.searchQuery) {
     const q = state.filters.searchQuery;
-    list = list.filter(item => 
-      item.name.toLowerCase().includes(q) ||
-      item.subtitle.toLowerCase().includes(q) ||
-      item.category.toLowerCase().includes(q) ||
-      item.description.toLowerCase().includes(q)
-    );
+    if (window.VikamourSearch && typeof window.VikamourSearch.matches === 'function') {
+      list = list.filter(item => window.VikamourSearch.matches(item, q));
+    } else {
+      const tokens = q.split(/\s+/).filter(Boolean);
+      list = list.filter(item => {
+        const colorsStr = Array.isArray(item.colors) ? item.colors.map(c => c.name || c).join(' ') : '';
+        const haystack = [item.name, item.subtitle, item.category, item.fabricLabel, item.occasionLabel, item.badge, item.description, colorsStr, String(item.price || '')]
+          .filter(Boolean).join(' ').toLowerCase();
+        return tokens.every(tok => haystack.includes(tok));
+      });
+    }
   }
 
   // 7. Sort Options

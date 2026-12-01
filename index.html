@@ -72,7 +72,7 @@
         </button>
 
         <!-- Search Icon -->
-        <button class="action-btn" id="searchTriggerBtn" onclick="document.getElementById('catalogSearchInput').focus(); document.getElementById('catalog').scrollIntoView({behavior:'smooth'});" aria-label="Search" title="Search Outfits">
+        <button class="action-btn" id="searchTriggerBtn" aria-label="Search" title="Search Outfits">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -112,6 +112,41 @@
 
     </div>
   </header>
+
+  <!-- Global Header Search Overlay -->
+  <div class="global-search-overlay" id="globalSearchOverlay" role="dialog" aria-modal="true" aria-label="Search Vikamour Catalog">
+    <div class="global-search-panel">
+      <div class="site-container">
+        <form class="global-search-form" id="globalSearchForm" autocomplete="off">
+          <svg class="global-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="globalSearchInput" class="global-search-input" placeholder="Search rani pink, chanderi silk, sangeet, flat 999, kurta..." aria-label="Search products" />
+          <button type="button" class="global-search-clear-btn" id="globalSearchClearBtn" aria-label="Clear search" style="display:none;">&times;</button>
+          <button type="submit" class="btn btn-primary btn-sm global-search-submit-btn">Search</button>
+          <button type="button" class="global-search-close-btn" id="globalSearchCloseBtn" aria-label="Close search">&times;</button>
+        </form>
+
+        <div class="global-search-chips">
+          <span class="quick-chip-label">Trending:</span>
+          <button type="button" class="global-search-chip" data-search-term="Rani Pink">Rani Pink</button>
+          <button type="button" class="global-search-chip" data-search-term="999">Flat ₹999</button>
+          <button type="button" class="global-search-chip" data-search-term="Chanderi Silk">Chanderi Silk</button>
+          <button type="button" class="global-search-chip" data-search-term="Anarkali">Anarkali</button>
+          <button type="button" class="global-search-chip" data-search-term="Co-Ord">Co-Ords</button>
+          <button type="button" class="global-search-chip" data-search-term="Sangeet">Sangeet</button>
+        </div>
+
+        <div class="global-search-meta-row">
+          <span id="globalSearchCountLabel" class="global-search-count">Popular Festive Creations</span>
+          <button type="button" id="globalSearchViewAllBtn" class="global-search-view-all" style="display:none;">Show All Results &rarr;</button>
+        </div>
+
+        <div class="global-search-grid" id="globalSearchResults"></div>
+      </div>
+    </div>
+  </div>
 
   <main>
     <!-- Festive Golden Hero Banner — Exactly Matching Screenshot -->
@@ -1431,6 +1466,7 @@
   <script src="gemini-config.js"></script>
   <script src="gemini-key.local.js" onerror="this.remove()"></script>
   <script src="products.js"></script>
+  <script src="site-search.js"></script>
   <script src="ai-stylist.js" defer></script>
   <script src="app.js"></script>
 </body>

@@ -454,16 +454,29 @@ function initShopSearch() {
   if (searchInput) {
     searchInput.addEventListener('input', (e) => {
       shopState.filters.searchQuery = e.target.value.trim().toLowerCase();
-      clearBtn.classList.toggle('visible', shopState.filters.searchQuery.length > 0);
+      if (clearBtn) {
+        clearBtn.classList.toggle('visible', shopState.filters.searchQuery.length > 0);
+      }
       applyFilters();
     });
 
-    clearBtn.addEventListener('click', () => {
-      searchInput.value = '';
-      shopState.filters.searchQuery = '';
-      clearBtn.classList.remove('visible');
-      applyFilters();
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        shopState.filters.searchQuery = searchInput.value.trim().toLowerCase();
+        applyFilters();
+      }
     });
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        shopState.filters.searchQuery = '';
+        clearBtn.classList.remove('visible');
+        applyFilters();
+        searchInput.focus();
+      });
+    }
   }
 }
 
@@ -587,16 +600,20 @@ function applyFilters() {
     }
   }
 
-  // 8. Search Query
+  // 8. Search Query (Tokenized multi-field matching)
   if (shopState.filters.searchQuery) {
     const q = shopState.filters.searchQuery;
-    list = list.filter(item => 
-      item.name.toLowerCase().includes(q) ||
-      item.subtitle.toLowerCase().includes(q) ||
-      item.category.toLowerCase().includes(q) ||
-      item.fabricLabel.toLowerCase().includes(q) ||
-      item.description.toLowerCase().includes(q)
-    );
+    if (window.VikamourSearch && typeof window.VikamourSearch.matches === 'function') {
+      list = list.filter(item => window.VikamourSearch.matches(item, q));
+    } else {
+      const tokens = q.split(/\s+/).filter(Boolean);
+      list = list.filter(item => {
+        const colorsStr = Array.isArray(item.colors) ? item.colors.map(c => c.name || c).join(' ') : '';
+        const haystack = [item.name, item.subtitle, item.category, item.fabricLabel, item.occasionLabel, item.badge, item.description, colorsStr, String(item.price || '')]
+          .filter(Boolean).join(' ').toLowerCase();
+        return tokens.every(tok => haystack.includes(tok));
+      });
+    }
   }
 
   // 9. Sorting
