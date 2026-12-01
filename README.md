@@ -61,7 +61,15 @@ Repository: [https://github.com/BEPAWSITIVE/vikamour-website](https://github.com
   - **Configuration File**: Set `window.VIKAMOUR_CONFIG.GEMINI_API_KEY` in `gemini-config.js`.
 - **Intelligent Offline Fallback Engine**: If no API key is supplied or network quota is unavailable, the intelligent Atelier Stock Matcher automatically activates to provide personalized suggestions.
 
-### 7. ⚡ Supabase Cloud Database & Authentication
+### 7. 🛡️ Atelier Admin Panel & Website Section CMS
+- **Unified Login with Admin ID Support**: Sign in via the storefront Account modal (`Email Address or Admin ID`) or directly at `admin.html`.
+- **Dynamic "Admin Page" Shortcut**: When authenticated as an Administrator (`app_metadata.role === 'admin'`), an **Admin Page** button automatically appears in the header bar, mobile navigation drawer, and user profile card.
+- **Website Sections & Images Studio (`admin.html`)**:
+  - Edit headlines, copy, badges, links, and toggle visibility live for every storefront section (`announcement_bar`, `hero_banner`, `trust_bar`, `categories_section`, `catalog_section`, `editorial_lookbook`, `reviews_section`, `newsletter_section`, and `shop_hero`).
+  - Upload photos straight to Supabase Storage (`site-media` bucket) or paste HTTPS URLs with live previews.
+  - Manage Catalog Products (Add, Edit, Delete, Stock, Pricing, Flat ₹999 badge), Orders & Fulfillment Statuses, Newsletter Subscribers, and Admin Password updates—protected end-to-end by Supabase Row Level Security.
+
+### 8. ⚡ Supabase Cloud Database & Authentication
 - **Live Cloud Database Integration**: Connects with PostgreSQL via Supabase for real-time e-commerce operations.
 - **Database Schema & Migrations (`supabase-schema.sql`)**:
   - `products`: Dynamic catalog with JSONB colors, sizes, images, stock, and pricing.

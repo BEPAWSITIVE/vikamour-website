@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://generativelanguage.googleapis.com; frame-ancestors 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://generativelanguage.googleapis.com; frame-ancestors 'self';" />
   <title>VIKAMOUR | Luxury Fashion Atelier</title>
   <meta name="description" content="Vikamour Atelier offers timeless luxury clothing, tailored silhouettes, and sustainable organic fabrics handcrafted for modern elegance." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,13 +16,13 @@
 <body>
 
   <!-- Top Announcement Bar -->
-  <aside class="announcement-bar" role="region" aria-label="Announcements">
+  <aside class="announcement-bar" data-cms-section="announcement_bar" role="region" aria-label="Announcements">
     <div class="announcement-slider">
-      <span>Complimentary Express Delivery across India on orders over ₹ 10,000</span>
+      <span data-cms-field="announcement.shippingText">Complimentary Express Delivery across India on orders over ₹ 10,000</span>
       <span>•</span>
-      <span><span class="announcement-badge">VIKA10</span> Use code for 10% off your first atelier order</span>
+      <span><span class="announcement-badge" data-cms-field="announcement.promoBadge">VIKA10</span> <span data-cms-field="announcement.promoText">Use code for 10% off your first atelier order</span></span>
       <span>•</span>
-      <span>30-Day Effortless Global Returns & Exchanges</span>
+      <span data-cms-field="announcement.returnsText">30-Day Effortless Global Returns & Exchanges</span>
     </div>
   </aside>
 
@@ -52,8 +52,19 @@
 
       <!-- Utility Cluster -->
       <div class="header-actions">
+        <!-- Admin Page Shortcut Button (Visible only when Admin logs in) -->
+        <a href="admin.html" class="admin-nav-pill" id="adminNavBtn" style="display: none;" title="Open Vikamour Admin Page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span>Admin Page</span>
+        </a>
+
         <!-- User Profile Icon -->
-        <button class="action-btn" aria-label="User Account" title="My Account" id="accountTriggerBtn">
+        <button class="action-btn" aria-label="User Account" title="My Account / Admin Login" id="accountTriggerBtn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
             <circle cx="12" cy="7" r="4"></circle>
@@ -111,7 +122,7 @@
         <div class="hero-model-col">
           <div class="model-and-bag-composition">
             <div class="hero-model-image-wrap">
-              <img src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=85" alt="Vikamour Festive Rani Pink Kurta Set" />
+              <img data-cms-field="hero.modelImage" src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=85" alt="Vikamour Festive Rani Pink Kurta Set" />
             </div>
             
             <!-- Yellow Shopping Bag with Brand Lockup -->
@@ -127,8 +138,8 @@
                 </svg>
               </div>
               <div class="bag-brand-lockup">
-                <div class="bag-logo-text">वी | VIKAMOUR</div>
-                <div class="bag-tagline-text">She is Special</div>
+                <div class="bag-logo-text" data-cms-field="hero.bagBrandText">वी | VIKAMOUR</div>
+                <div class="bag-tagline-text" data-cms-field="hero.bagTagline">She is Special</div>
               </div>
             </div>
           </div>
@@ -136,8 +147,8 @@
 
         <!-- Center Column: HAPPINESS Beyond Special -->
         <div class="hero-tagline-col">
-          <h1 class="tagline-happiness">HAPPINESS</h1>
-          <span class="tagline-beyond-special">Beyond Special</span>
+          <h1 class="tagline-happiness" data-cms-field="hero.headline">HAPPINESS</h1>
+          <span class="tagline-beyond-special" data-cms-field="hero.subheadline">Beyond Special</span>
         </div>
 
         <!-- Right Column: BIG END OF SEASON SALE FLAT ₹999* Billboard -->
@@ -146,18 +157,18 @@
             <div class="billboard-brand-pill">
               <span>वी</span>
               <span class="logo-bar">|</span>
-              <span>VIKAMOUR</span>
+              <span data-cms-field="hero.billboardBrand">VIKAMOUR</span>
             </div>
             
-            <div class="billboard-big">BIG</div>
-            <div class="billboard-end-season">END OF SEASON</div>
-            <div class="billboard-sale">SALE</div>
+            <div class="billboard-big" data-cms-field="hero.billboardBig">BIG</div>
+            <div class="billboard-end-season" data-cms-field="hero.billboardSeason">END OF SEASON</div>
+            <div class="billboard-sale" data-cms-field="hero.billboardSale">SALE</div>
             
             <div class="billboard-price-box">
-              <div class="billboard-price-text">FLAT ₹999*</div>
+              <div class="billboard-price-text" data-cms-field="hero.billboardPrice">FLAT ₹999*</div>
             </div>
 
-            <span class="billboard-tc-vertical">*T&C Apply</span>
+            <span class="billboard-tc-vertical" data-cms-field="hero.billboardTerms">*T&C Apply</span>
           </a>
         </div>
 
@@ -177,8 +188,8 @@
             </svg>
           </div>
           <div class="trust-text">
-            <h5>Complimentary Express</h5>
-            <p>Free tracked courier shipping across India on orders over ₹ 1,499.</p>
+            <h5 data-cms-field="trust.0.title">Complimentary Express</h5>
+            <p data-cms-field="trust.0.description">Free tracked courier shipping across India on orders over ₹ 1,499.</p>
           </div>
         </div>
 
@@ -189,8 +200,8 @@
             </svg>
           </div>
           <div class="trust-text">
-            <h5>Artisanal Heritage</h5>
-            <p>Authentic Jaipur handblock, Lucknow zardozi & Banarasi weaves.</p>
+            <h5 data-cms-field="trust.1.title">Artisanal Heritage</h5>
+            <p data-cms-field="trust.1.description">Authentic Jaipur handblock, Lucknow zardozi & Banarasi weaves.</p>
           </div>
         </div>
 
@@ -202,8 +213,8 @@
             </svg>
           </div>
           <div class="trust-text">
-            <h5>15-Day Easy Returns</h5>
-            <p>Effortless doorstep pickup & 100% money-back guarantee.</p>
+            <h5 data-cms-field="trust.2.title">15-Day Easy Returns</h5>
+            <p data-cms-field="trust.2.description">Effortless doorstep pickup & 100% money-back guarantee.</p>
           </div>
         </div>
 
@@ -215,8 +226,8 @@
             </svg>
           </div>
           <div class="trust-text">
-            <h5>Direct From Weavers</h5>
-            <p>Empowering traditional craft guilds across Rajasthan & Gujarat.</p>
+            <h5 data-cms-field="trust.3.title">Direct From Weavers</h5>
+            <p data-cms-field="trust.3.description">Empowering traditional craft guilds across Rajasthan & Gujarat.</p>
           </div>
         </div>
       </div>
@@ -228,47 +239,47 @@
         
         <div class="section-header-row">
           <div>
-            <p class="kicker">Festive & Everyday Wardrobe</p>
-            <h2 class="section-heading">Explore Curated Chapters</h2>
+            <p class="kicker" data-cms-field="categories.kicker">Festive & Everyday Wardrobe</p>
+            <h2 class="section-heading" data-cms-field="categories.heading">Explore Curated Chapters</h2>
           </div>
-          <p class="section-subheading">Festive Edit 2026</p>
+          <p class="section-subheading" data-cms-field="categories.seasonLabel">Festive Edit 2026</p>
         </div>
 
         <div class="category-mosaic">
           
-          <div class="category-card" onclick="window.location.href='shop.html?category=kurtas';">
-            <img src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80" alt="Kurtas & Kurtis" />
+          <div class="category-card" data-cms-card-idx="0" onclick="window.location.href='shop.html?category=kurtas';">
+            <img data-cms-field="categories.cards.0.image" src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80" alt="Kurtas & Kurtis" />
             <div class="category-overlay">
-              <div class="category-count">Everyday & Festive</div>
-              <h3 class="category-name">Kurtas & Kurtis</h3>
-              <span class="category-explore">Explore Category &rarr;</span>
+              <div class="category-count" data-cms-field="categories.cards.0.countLabel">Everyday & Festive</div>
+              <h3 class="category-name" data-cms-field="categories.cards.0.title">Kurtas & Kurtis</h3>
+              <span class="category-explore" data-cms-field="categories.cards.0.cta">Explore Category &rarr;</span>
             </div>
           </div>
 
-          <div class="category-card" onclick="window.location.href='shop.html?category=ethnic-sets-dupatta';">
-            <img src="https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=800&q=80" alt="Sets with Dupatta" />
+          <div class="category-card" data-cms-card-idx="1" onclick="window.location.href='shop.html?category=ethnic-sets-dupatta';">
+            <img data-cms-field="categories.cards.1.image" src="https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=800&q=80" alt="Sets with Dupatta" />
             <div class="category-overlay">
-              <div class="category-count">Wedding & Celebration</div>
-              <h3 class="category-name">Sets with Dupatta</h3>
-              <span class="category-explore">Explore Category &rarr;</span>
+              <div class="category-count" data-cms-field="categories.cards.1.countLabel">Wedding & Celebration</div>
+              <h3 class="category-name" data-cms-field="categories.cards.1.title">Sets with Dupatta</h3>
+              <span class="category-explore" data-cms-field="categories.cards.1.cta">Explore Category &rarr;</span>
             </div>
           </div>
 
-          <div class="category-card" onclick="window.location.href='shop.html?category=co-ords';">
-            <img src="https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=800&q=80" alt="Co-Ord Sets" />
+          <div class="category-card" data-cms-card-idx="2" onclick="window.location.href='shop.html?category=co-ords';">
+            <img data-cms-field="categories.cards.2.image" src="https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=800&q=80" alt="Co-Ord Sets" />
             <div class="category-overlay">
-              <div class="category-count">Modern Indo-Western</div>
-              <h3 class="category-name">Contemporary Co-Ords</h3>
-              <span class="category-explore">Explore Category &rarr;</span>
+              <div class="category-count" data-cms-field="categories.cards.2.countLabel">Modern Indo-Western</div>
+              <h3 class="category-name" data-cms-field="categories.cards.2.title">Contemporary Co-Ords</h3>
+              <span class="category-explore" data-cms-field="categories.cards.2.cta">Explore Category &rarr;</span>
             </div>
           </div>
 
-          <div class="category-card" onclick="window.location.href='shop.html?category=dresses';">
-            <img src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80" alt="Festive Dresses" />
+          <div class="category-card" data-cms-card-idx="3" onclick="window.location.href='shop.html?category=dresses';">
+            <img data-cms-field="categories.cards.3.image" src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80" alt="Festive Dresses" />
             <div class="category-overlay">
-              <div class="category-count">Bandhani & Anarkali</div>
-              <h3 class="category-name">Festive Maxi Dresses</h3>
-              <span class="category-explore">Explore Category &rarr;</span>
+              <div class="category-count" data-cms-field="categories.cards.3.countLabel">Bandhani & Anarkali</div>
+              <h3 class="category-name" data-cms-field="categories.cards.3.title">Festive Maxi Dresses</h3>
+              <span class="category-explore" data-cms-field="categories.cards.3.cta">Explore Category &rarr;</span>
             </div>
           </div>
 
@@ -283,8 +294,8 @@
         
         <div class="section-header-row">
           <div>
-            <p class="kicker">The Festive Showcase</p>
-            <h2 class="section-heading">Vikamour Ethnic Creations</h2>
+            <p class="kicker" data-cms-field="catalog.kicker">The Festive Showcase</p>
+            <h2 class="section-heading" data-cms-field="catalog.heading">Vikamour Ethnic Creations</h2>
           </div>
           <div class="catalog-status-bar" style="margin-bottom:0;">
             <span>Showing <strong id="catalogCount">12</strong> creations</span>
@@ -417,19 +428,19 @@
         
         <div class="story-grid">
           <div class="story-image-wrap">
-            <span class="story-badge-overlay">Festive Special • Rani Pink Edition</span>
-            <img src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1200&q=80" alt="Vikamour Festive Lookbook" />
+            <span class="story-badge-overlay" data-cms-field="lookbook.badgeText">Festive Special • Rani Pink Edition</span>
+            <img data-cms-field="lookbook.image" src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1200&q=80" alt="Vikamour Festive Lookbook" />
           </div>
 
           <div class="story-text-wrap">
-            <span class="story-season">Festive Edit 2026</span>
-            <h2 class="story-title">Happiness Beyond Special: Heritage & Festive Radiance</h2>
-            <p class="story-desc">
+            <span class="story-season" data-cms-field="lookbook.seasonLabel">Festive Edit 2026</span>
+            <h2 class="story-title" data-cms-field="lookbook.title">Happiness Beyond Special: Heritage & Festive Radiance</h2>
+            <p class="story-desc" data-cms-field="lookbook.description">
               Every Vikamour ensemble is an ode to India's timeless artisanal craft traditions—from Jaipur's mud-resist handblock printing to Lucknow's delicate zardozi needlework and Chanderi's woven gold borders. Designed for joyous celebrations with breathable pure fabrics and effortless regal presence.
             </p>
             <div>
-              <a href="shop.html" class="btn btn-primary">
-                <span>Shop Festive Collection</span>
+              <a href="shop.html" class="btn btn-primary" data-cms-field="lookbook.ctaUrl">
+                <span data-cms-field="lookbook.ctaText">Shop Festive Collection</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
               </a>
             </div>
@@ -445,8 +456,8 @@
         
         <div class="section-header-row" style="text-align: center; justify-content: center; margin-bottom: 1.5rem;">
           <div>
-            <p class="kicker">Loved Across India</p>
-            <h2 class="section-heading">Acclaimed By Our Festive Community</h2>
+            <p class="kicker" data-cms-field="reviews.kicker">Loved Across India</p>
+            <h2 class="section-heading" data-cms-field="reviews.heading">Acclaimed By Our Festive Community</h2>
           </div>
         </div>
 
@@ -454,51 +465,51 @@
           
           <div class="review-card">
             <div>
-              <div class="review-stars">★★★★★</div>
-              <h4 class="review-quote-title">"The Rani Pink Set made Diwali unforgettable!"</h4>
-              <p class="review-body-text">
+              <div class="review-stars" data-cms-field="reviews.items.0.stars">★★★★★</div>
+              <h4 class="review-quote-title" data-cms-field="reviews.items.0.quoteTitle">"The Rani Pink Set made Diwali unforgettable!"</h4>
+              <p class="review-body-text" data-cms-field="reviews.items.0.body">
                 "The embroidery, fabric quality, and organza dupatta felt like a designer boutique outfit. Got endless compliments! Delivery to New Delhi was lightning fast."
               </p>
             </div>
             <div class="review-author-row">
-              <div class="author-avatar-initial">PS</div>
+              <div class="author-avatar-initial" data-cms-field="reviews.items.0.initials">PS</div>
               <div class="author-details">
-                <h6>Pooja Sharma</h6>
-                <p>Verified Buyer • New Delhi</p>
+                <h6 data-cms-field="reviews.items.0.authorName">Pooja Sharma</h6>
+                <p data-cms-field="reviews.items.0.authorMeta">Verified Buyer • New Delhi</p>
               </div>
             </div>
           </div>
 
           <div class="review-card">
             <div>
-              <div class="review-stars">★★★★★</div>
-              <h4 class="review-quote-title">"Best Kurtis for work and festive days"</h4>
-              <p class="review-body-text">
+              <div class="review-stars" data-cms-field="reviews.items.1.stars">★★★★★</div>
+              <h4 class="review-quote-title" data-cms-field="reviews.items.1.quoteTitle">"Best Kurtis for work and festive days"</h4>
+              <p class="review-body-text" data-cms-field="reviews.items.1.body">
                 "Ordered the Flat ₹999 kurtis and was stunned by the pure combed cotton quality. The stitching and fit are 10/10. Vikamour is my go-to ethnic wear brand now."
               </p>
             </div>
             <div class="review-author-row">
-              <div class="author-avatar-initial">AI</div>
+              <div class="author-avatar-initial" data-cms-field="reviews.items.1.initials">AI</div>
               <div class="author-details">
-                <h6>Ananya Iyer</h6>
-                <p>Verified Buyer • Bengaluru</p>
+                <h6 data-cms-field="reviews.items.1.authorName">Ananya Iyer</h6>
+                <p data-cms-field="reviews.items.1.authorMeta">Verified Buyer • Bengaluru</p>
               </div>
             </div>
           </div>
 
           <div class="review-card">
             <div>
-              <div class="review-stars">★★★★★</div>
-              <h4 class="review-quote-title">"Stunning tailoring & authentic Indian crafts"</h4>
-              <p class="review-body-text">
+              <div class="review-stars" data-cms-field="reviews.items.2.stars">★★★★★</div>
+              <h4 class="review-quote-title" data-cms-field="reviews.items.2.quoteTitle">"Stunning tailoring & authentic Indian crafts"</h4>
+              <p class="review-body-text" data-cms-field="reviews.items.2.body">
                 "Vikamour brings modern cuts to heritage textiles. The jacquard co-ord and anarkali sets have impeccable finish and a truly luxurious festive hand-feel."
               </p>
             </div>
             <div class="review-author-row">
-              <div class="author-avatar-initial">MS</div>
+              <div class="author-avatar-initial" data-cms-field="reviews.items.2.initials">MS</div>
               <div class="author-details">
-                <h6>Meera Sen</h6>
-                <p>Fashion Stylist • Mumbai</p>
+                <h6 data-cms-field="reviews.items.2.authorName">Meera Sen</h6>
+                <p data-cms-field="reviews.items.2.authorMeta">Fashion Stylist • Mumbai</p>
               </div>
             </div>
           </div>
@@ -512,15 +523,15 @@
     <section class="newsletter-section">
       <div class="site-container">
         <div class="newsletter-box">
-          <p class="newsletter-kicker">Atelier Privileges</p>
-          <h2 class="newsletter-title">Join The Vikamour Circle</h2>
-          <p class="newsletter-desc">
-            Receive private runway previews, invitation-only seasonal capsule launches, and unlock a 10% privilege on your opening order with code <strong>VIKA10</strong>.
+          <p class="newsletter-kicker" data-cms-field="newsletter.kicker">Atelier Privileges</p>
+          <h2 class="newsletter-title" data-cms-field="newsletter.title">Join The Vikamour Circle</h2>
+          <p class="newsletter-desc" data-cms-field="newsletter.description">
+            Receive private runway previews, invitation-only seasonal capsule launches, and unlock a 10% privilege on your opening order with code VIKA10.
           </p>
 
           <form class="newsletter-form" id="newsletterForm">
             <input type="email" class="newsletter-input" placeholder="Enter your email address" required />
-            <button type="submit" class="newsletter-btn">Request Invitation</button>
+            <button type="submit" class="newsletter-btn" data-cms-field="newsletter.buttonText">Request Invitation</button>
           </form>
 
           <p class="newsletter-fineprint">
@@ -736,6 +747,10 @@
         </svg>
         <span>Atelier Account & Sign In</span>
       </button>
+      <a href="admin.html" class="mobile-drawer-admin-btn" id="mobileDrawerAdminBtn" style="display: none;" onclick="closeAllDrawers();">
+        <span>⚙️</span>
+        <span>Open Admin Page &rarr;</span>
+      </a>
       <div class="mobile-drawer-currency-row">
         <label for="mobileCurrencySelect" class="mobile-drawer-currency-label">Currency</label>
         <select class="mobile-drawer-currency-select" id="mobileCurrencySelect" aria-label="Currency selection">
@@ -1294,16 +1309,19 @@
       <div class="account-pane active" id="paneSignIn">
         <form id="signInForm" onsubmit="event.preventDefault(); handleCustomerSignIn();">
           <div class="account-form-group">
-            <label class="account-form-label" for="signInEmail">Email Address</label>
-            <input type="email" id="signInEmail" class="account-form-input" placeholder="e.g. client@vikamour.com" required />
+            <label class="account-form-label" for="signInEmail">Email Address or Admin ID</label>
+            <input type="text" id="signInEmail" class="account-form-input" placeholder="e.g. admin or client@vikamour.com" required autocomplete="username" />
           </div>
           <div class="account-form-group">
             <label class="account-form-label" for="signInPassword">Password</label>
-            <input type="password" id="signInPassword" class="account-form-input" placeholder="Your account password" required />
+            <input type="password" id="signInPassword" class="account-form-input" placeholder="Your account or admin password" required autocomplete="current-password" />
           </div>
           <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem; padding: 0.8rem;">
             Sign In to Atelier &rarr;
           </button>
+          <p class="admin-signin-hint">
+            Administrator? Sign in with your Admin ID &amp; Password to unlock the <strong>Admin Page</strong> editor button.
+          </p>
         </form>
       </div>
 
@@ -1377,12 +1395,21 @@
       </div>
 
       <!-- Signed In State Pane -->
-      <div class="account-pane" id="paneUserProfile" style="display: none;">
+      <div class="account-pane" id="paneUserProfile">
         <div style="background: var(--color-stone); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1rem;">
-          <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--color-gold);">Verified Atelier Client</div>
+          <div id="userProfileRoleLabel" style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--color-gold);">Verified Atelier Client</div>
           <h4 id="userProfileName" style="font-size: 1.05rem; font-weight: 700; margin: 0.25rem 0;">Client Name</h4>
           <p id="userProfileEmail" style="font-size: 0.8rem; color: var(--color-muted); margin: 0;">client@example.com</p>
         </div>
+
+        <div id="profileAdminActionBox" style="display: none; margin-bottom: 1rem; padding: 0.9rem; background: linear-gradient(135deg, #181926 0%, #2A214E 100%); border-radius: var(--radius-sm); color: #FFFFFF;">
+          <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: #FCD34D; letter-spacing: 0.06em;">Atelier Admin Controls Unlocked</div>
+          <p style="font-size: 0.78rem; color: rgba(255,255,255,0.85); margin: 0.25rem 0 0.7rem;">Edit homepage sections, upload new hero/category images, and manage products.</p>
+          <button type="button" class="btn btn-primary" id="profileGoToAdminBtn" style="width: 100%; padding: 0.7rem; background: #C88D26; border-color: #C88D26; color: #FFFFFF;" onclick="goToAdminPage();">
+            Go to Admin Page &rarr;
+          </button>
+        </div>
+
         <div id="userOrdersList" style="max-height: 200px; overflow-y: auto; margin-bottom: 1rem;"></div>
         <button type="button" class="btn btn-outline" style="width: 100%; padding: 0.7rem;" onclick="handleCustomerSignOut();">
           Sign Out of Account
@@ -1398,6 +1425,7 @@
   <!-- Supabase Cloud Backend & Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-client.js"></script>
+  <script src="site-cms.js" defer></script>
 
   <!-- Application Scripts -->
   <script src="gemini-config.js"></script>

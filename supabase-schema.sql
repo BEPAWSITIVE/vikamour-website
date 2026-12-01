@@ -181,17 +181,26 @@ CREATE POLICY "Anyone can subscribe to newsletter" ON public.newsletter_subscrib
 -- 7. AUTOMATIC PROFILE TRIGGER ON USER SIGNUP
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.handle_new_user()
-RETURNS TRIGGER AS $$
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
 BEGIN
   INSERT INTO public.profiles (id, full_name, phone)
   VALUES (
     NEW.id,
     NEW.raw_user_meta_data->>'full_name',
     NEW.raw_user_meta_data->>'phone'
-  );
+  )
+  ON CONFLICT (id) DO NOTHING;
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
+
+REVOKE ALL ON FUNCTION public.handle_new_user() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.handle_new_user() FROM anon;
+REVOKE ALL ON FUNCTION public.handle_new_user() FROM authenticated;
 
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
@@ -225,3 +234,59 @@ ON CONFLICT (id) DO UPDATE SET
   original_price = EXCLUDED.original_price,
   stock = EXCLUDED.stock,
   images = EXCLUDED.images;
+
+-- -----------------------------------------------------------------------------
+-- 9. ADMIN CMS SITE SETTINGS & MEDIA BUCKET
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.site_settings (
+  key VARCHAR(64) PRIMARY KEY,
+  title TEXT NOT NULL,
+  visible BOOLEAN NOT NULL DEFAULT TRUE,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  content JSONB NOT NULL DEFAULT '{}'::jsonb,
+  updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now())
+);
+
+ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
+
+GRANT SELECT ON public.site_settings TO anon, authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.site_settings TO authenticated;
+
+CREATE POLICY "Public can read site settings" ON public.site_settings
+  FOR SELECT USING (true);
+
+CREATE POLICY "Admins can insert site settings" ON public.site_settings
+  FOR INSERT TO authenticated
+  WITH CHECK ((((SELECT auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin'));
+
+CREATE POLICY "Admins can update site settings" ON public.site_settings
+  FOR UPDATE TO authenticated
+  USING ((((SELECT auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin'))
+  WITH CHECK ((((SELECT auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin'));
+
+CREATE POLICY "Admins can delete site settings" ON public.site_settings
+  FOR DELETE TO authenticated
+  USING ((((SELECT auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin'));
+
+-- Admin RLS on products, orders, and newsletter subscribers
+GRANT INSERT, UPDATE, DELETE ON public.products TO authenticated;
+CREATE POLICY "Admins can insert products" ON public.products FOR INSERT TO authenticated WITH CHECK ((((SELECT auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin'));
+CREATE POLICY "Admins can update products" ON public.products FOR UPDATE TO authenticated USING ((((SELECT auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin')) WITH CHECK ((((SELECT auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin'));
+CREATE POLICY "Admins can delete products" ON public.products FOR DELETE TO authenticated USING ((((SELECT auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin'));
+
+GRANT SELECT, UPDATE, DELETE ON public.orders TO authenticated;
+CREATE POLICY "Admins can manage orders" ON public.orders FOR ALL TO authenticated USING ((((SELECT auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin')) WITH CHECK ((((SELECT auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin'));
+
+GRANT SELECT, DELETE ON public.newsletter_subscribers TO authenticated;
+CREATE POLICY "Admins can read newsletter subscribers" ON public.newsletter_subscribers FOR SELECT TO authenticated USING ((((SELECT auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin'));
+CREATE POLICY "Admins can delete newsletter subscribers" ON public.newsletter_subscribers FOR DELETE TO authenticated USING ((((SELECT auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin'));
+
+-- Public Storage Bucket for CMS Images
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES ('site-media', 'site-media', true, 5242880, ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+ON CONFLICT (id) DO UPDATE SET public = true, file_size_limit = 5242880;
+
+CREATE POLICY "Public can view site media" ON storage.objects FOR SELECT USING (bucket_id = 'site-media');
+CREATE POLICY "Admins can upload site media" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'site-media' AND (((SELECT auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin'));
+CREATE POLICY "Admins can update site media" ON storage.objects FOR UPDATE TO authenticated USING (bucket_id = 'site-media' AND (((SELECT auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin')) WITH CHECK (bucket_id = 'site-media' AND (((SELECT auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin'));
+CREATE POLICY "Admins can delete site media" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'site-media' AND (((SELECT auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin'));

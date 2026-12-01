@@ -357,12 +357,35 @@ async function signUpCustomer(email, password, fullName = '', phone = '') {
 }
 
 /**
- * Signs in an existing customer with email and password.
+ * Maps an Admin ID (e.g. "admin") or email to the canonical auth email.
  */
-async function signInCustomer(email, password) {
+function resolveLoginIdentifier(identifier) {
+  const clean = String(identifier || '').trim().toLowerCase();
+  if (!clean) return '';
+  if (clean.includes('@')) return clean;
+  if (clean === 'admin' || clean === 'vikamour-admin') return 'admin@vikamour.com';
+  return `${clean}@vikamour.com`;
+}
+
+/**
+ * Checks whether a Supabase user holds administrator privileges in app_metadata.
+ */
+function isAdminUser(user) {
+  return Boolean(user && user.app_metadata && user.app_metadata.role === 'admin');
+}
+
+/**
+ * Signs in an existing customer or administrator with ID/email and password.
+ */
+async function signInCustomer(identifier, password) {
   const client = getSupabaseClient();
   if (!client) {
     return { success: false, message: 'Supabase is not configured yet. Set your Supabase URL & Anon Key.' };
+  }
+
+  const email = resolveLoginIdentifier(identifier);
+  if (!email) {
+    return { success: false, message: 'Please enter a valid Email Address or Admin ID.' };
   }
 
   try {
@@ -372,7 +395,22 @@ async function signInCustomer(email, password) {
     });
 
     if (error) throw error;
-    return { success: true, user: data.user, session: data.session };
+    return { success: true, user: data.user, session: data.session, isAdmin: isAdminUser(data.user) };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+/**
+ * Updates the current user's password.
+ */
+async function updateAdminPassword(newPassword) {
+  const client = getSupabaseClient();
+  if (!client) return { success: false, message: 'Supabase is not connected.' };
+  try {
+    const { data, error } = await client.auth.updateUser({ password: newPassword });
+    if (error) throw error;
+    return { success: true, user: data.user };
   } catch (err) {
     return { success: false, message: err.message };
   }
@@ -483,8 +521,60 @@ function updateSupabaseStatusDisplay() {
   }
 }
 
+/**
+ * Escapes HTML entities to prevent DOM XSS when rendering DB rows.
+ */
+function escHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+/**
+ * Updates header & drawer Admin Page button visibility based on active session.
+ */
+function updateAdminUIVisibility(session) {
+  const user = session && session.user ? session.user : null;
+  const adminActive = isAdminUser(user);
+
+  const adminNavBtn = document.getElementById('adminNavBtn');
+  if (adminNavBtn) {
+    adminNavBtn.style.display = adminActive ? 'inline-flex' : 'none';
+  }
+
+  const mobileAdminBtn = document.getElementById('mobileDrawerAdminBtn');
+  if (mobileAdminBtn) {
+    mobileAdminBtn.style.display = adminActive ? 'flex' : 'none';
+  }
+
+  const accountBtn = document.getElementById('accountTriggerBtn');
+  if (accountBtn) {
+    accountBtn.classList.toggle('is-authenticated', Boolean(user));
+    accountBtn.classList.toggle('is-admin-session', adminActive);
+    accountBtn.title = adminActive
+      ? 'Atelier Admin Logged In'
+      : (user ? `Signed in as ${user.email}` : 'My Account / Admin Login');
+  }
+
+  const profileAdminBox = document.getElementById('profileAdminActionBox');
+  if (profileAdminBox) {
+    profileAdminBox.style.display = adminActive ? 'block' : 'none';
+  }
+
+  const roleLabel = document.getElementById('userProfileRoleLabel');
+  if (roleLabel) {
+    roleLabel.textContent = adminActive ? 'Atelier Administrator' : 'Verified Atelier Client';
+  }
+}
+
 async function checkCurrentAuthSession() {
   const session = await getCustomerSession();
+  updateAdminUIVisibility(session);
+
   const profilePane = document.getElementById('paneUserProfile');
   const tabsContainer = document.getElementById('accountTabsContainer');
   const nameEl = document.getElementById('userProfileName');
@@ -494,8 +584,11 @@ async function checkCurrentAuthSession() {
   if (session && session.user) {
     if (tabsContainer) tabsContainer.style.display = 'none';
     document.querySelectorAll('.account-pane').forEach(p => p.classList.remove('active'));
-    if (profilePane) profilePane.classList.add('active');
-    if (nameEl) nameEl.textContent = session.user.user_metadata?.full_name || 'Atelier Member';
+    if (profilePane) {
+      profilePane.style.display = '';
+      profilePane.classList.add('active');
+    }
+    if (nameEl) nameEl.textContent = session.user.user_metadata?.full_name || (isAdminUser(session.user) ? 'Atelier Administrator' : 'Atelier Member');
     if (emailEl) emailEl.textContent = session.user.email;
 
     // Load user orders
@@ -513,8 +606,8 @@ async function checkCurrentAuthSession() {
           ordersList.innerHTML = orders.map(ord => `
             <div style="border:1px solid var(--color-border); border-radius:4px; padding:0.6rem; margin-bottom:0.5rem; font-size:0.78rem;">
               <div style="display:flex; justify-content:space-between; font-weight:700;">
-                <span>${ord.order_number}</span>
-                <span style="color:var(--color-gold); text-transform:uppercase;">${ord.status}</span>
+                <span>${escHtml(ord.order_number)}</span>
+                <span style="color:var(--color-gold); text-transform:uppercase;">${escHtml(ord.status)}</span>
               </div>
               <div style="color:var(--color-muted); font-size:0.72rem; margin:0.2rem 0;">
                 ${new Date(ord.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })} • ₹ ${Number(ord.total_amount).toLocaleString('en-IN')}
@@ -528,13 +621,20 @@ async function checkCurrentAuthSession() {
     }
   } else {
     if (tabsContainer) tabsContainer.style.display = 'flex';
-    if (profilePane) profilePane.classList.remove('active');
+    if (profilePane) {
+      profilePane.classList.remove('active');
+      profilePane.style.display = '';
+    }
   }
 }
 
 // -----------------------------------------------------------------------------
 // Global Form Action Handlers
 // -----------------------------------------------------------------------------
+
+window.goToAdminPage = function() {
+  window.location.href = 'admin.html';
+};
 
 window.handleCustomerSignIn = async function() {
   const email = document.getElementById('signInEmail')?.value.trim();
@@ -544,8 +644,12 @@ window.handleCustomerSignIn = async function() {
   if (window.showToast) window.showToast('Authenticating with Atelier...', 'info');
   const res = await signInCustomer(email, password);
   if (res.success) {
-    if (window.showToast) window.showToast('Signed in successfully! Welcome back.', 'success');
-    checkCurrentAuthSession();
+    await checkCurrentAuthSession();
+    if (res.isAdmin) {
+      if (window.showToast) window.showToast('Admin authenticated! Click "Admin Page" to edit the website.', 'success');
+    } else {
+      if (window.showToast) window.showToast('Signed in successfully! Welcome back.', 'success');
+    }
   } else {
     if (window.showToast) window.showToast(res.message || 'Failed to sign in', 'error');
   }
@@ -570,9 +674,12 @@ window.handleCustomerSignUp = async function() {
 
 window.handleCustomerSignOut = async function() {
   await signOutCustomer();
+  updateAdminUIVisibility(null);
   if (window.showToast) window.showToast('Signed out of Vikamour Atelier', 'info');
   const tabsContainer = document.getElementById('accountTabsContainer');
   if (tabsContainer) tabsContainer.style.display = 'flex';
+  const profilePane = document.getElementById('paneUserProfile');
+  if (profilePane) profilePane.classList.remove('active');
   switchAccountTab('signIn');
 };
 
@@ -592,21 +699,21 @@ window.handleTrackOrder = async function() {
     resultBox.innerHTML = `
       <div style="background:#F9FAFB; border:1px solid #E5E7EB; border-radius:6px; padding:0.85rem; font-size:0.8rem;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
-          <strong style="color:var(--color-gold);">${ord.order_number || ord.orderNumber}</strong>
+          <strong style="color:var(--color-gold);">${escHtml(ord.order_number || ord.orderNumber)}</strong>
           <span style="display:inline-block; padding:0.2rem 0.5rem; background:#ECFDF5; color:#065F46; border-radius:999px; font-size:0.7rem; font-weight:700; text-transform:uppercase;">
-            ${ord.status || 'Confirmed'}
+            ${escHtml(ord.status || 'Confirmed')}
           </span>
         </div>
         <div style="margin-bottom:0.4rem; font-size:0.74rem; color:#4B5563;">
-          <div>Customer: <strong>${ord.customer_name || ord.customerName || 'Client'}</strong></div>
-          <div>Destination: ${ord.city}, ${ord.country || 'India'} (${ord.postal_code || ord.postalCode || ''})</div>
+          <div>Customer: <strong>${escHtml(ord.customer_name || ord.customerName || 'Client')}</strong></div>
+          <div>Destination: ${escHtml(ord.city)}, ${escHtml(ord.country || 'India')} (${escHtml(ord.postal_code || ord.postalCode || '')})</div>
           <div>Total: <strong>₹ ${Number(ord.total_amount || ord.totalAmount).toLocaleString('en-IN')}</strong></div>
         </div>
         <div style="border-top:1px dashed #D1D5DB; padding-top:0.5rem; margin-top:0.5rem;">
           <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; margin-bottom:0.3rem;">Garments:</div>
           ${items.map(it => `
             <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:#374151; margin-bottom:0.2rem;">
-              <span>${it.quantity}x ${it.product_name || it.name} (${it.size})</span>
+              <span>${escHtml(it.quantity)}x ${escHtml(it.product_name || it.name)} (${escHtml(it.size)})</span>
               <span>₹ ${Number(it.total_price || it.price * it.quantity).toLocaleString('en-IN')}</span>
             </div>
           `).join('')}
@@ -616,11 +723,236 @@ window.handleTrackOrder = async function() {
   } else {
     resultBox.innerHTML = `
       <div style="background:#FEF2F2; border:1px solid #FCA5A5; color:#991B1B; border-radius:6px; padding:0.75rem; font-size:0.76rem;">
-        ${res.message || 'Order not found. Please verify the order number.'}
+        ${escHtml(res.message || 'Order not found. Please verify the order number.')}
       </div>
     `;
   }
 };
+
+// -----------------------------------------------------------------------------
+// 6B. ADMIN CMS, STORAGE & CATALOG MANAGEMENT APIS
+// -----------------------------------------------------------------------------
+
+async function fetchSiteSettings() {
+  const client = getSupabaseClient();
+  if (!client) {
+    return { success: false, source: 'local' };
+  }
+  try {
+    const { data, error } = await client
+      .from('site_settings')
+      .select('*')
+      .order('sort_order', { ascending: true });
+    if (error) throw error;
+    const map = {};
+    (data || []).forEach(row => { map[row.key] = row; });
+    return { success: true, data: map, rows: data || [], source: 'supabase' };
+  } catch (err) {
+    return { success: false, message: err.message, source: 'error' };
+  }
+}
+
+async function upsertSiteSetting(key, title, visible, sortOrder, content) {
+  const client = getSupabaseClient();
+  if (!client) return { success: false, message: 'Supabase is not connected.' };
+  try {
+    const payload = {
+      key,
+      title,
+      visible: visible !== false,
+      sort_order: Number(sortOrder) || 0,
+      content: content || {},
+      updated_at: new Date().toISOString()
+    };
+    const { data, error } = await client
+      .from('site_settings')
+      .upsert(payload, { onConflict: 'key' })
+      .select()
+      .single();
+    if (error) throw error;
+    return { success: true, data };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+async function uploadSiteMedia(file, folder = 'sections') {
+  const client = getSupabaseClient();
+  if (!client) return { success: false, message: 'Supabase is not connected.' };
+  if (!file) return { success: false, message: 'No image file selected.' };
+
+  const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+  if (!ALLOWED_TYPES.includes(file.type)) {
+    return { success: false, message: 'Only JPEG, PNG, WEBP, or GIF images are allowed.' };
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    return { success: false, message: 'Image must be smaller than 5 MB.' };
+  }
+
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const cleanFolder = String(folder || 'sections').replace(/[^a-z0-9_-]/gi, '');
+  const filePath = `${cleanFolder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+  try {
+    const { data, error } = await client.storage
+      .from('site-media')
+      .upload(filePath, file, { cacheControl: '3600', upsert: false, contentType: file.type });
+    if (error) throw error;
+
+    const { data: urlData } = client.storage.from('site-media').getPublicUrl(data.path);
+    return { success: true, path: data.path, publicUrl: urlData.publicUrl };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+async function listSiteMedia(folder = '') {
+  const client = getSupabaseClient();
+  if (!client) return { success: false, files: [] };
+  try {
+    const foldersToCheck = folder ? [folder] : ['sections', 'products', 'lookbook', ''];
+    const allFiles = [];
+    for (const f of foldersToCheck) {
+      const { data, error } = await client.storage.from('site-media').list(f, {
+        limit: 100,
+        sortBy: { column: 'created_at', order: 'desc' }
+      });
+      if (!error && Array.isArray(data)) {
+        data.forEach(item => {
+          if (item.id) {
+            const fullPath = f ? `${f}/${item.name}` : item.name;
+            const { data: urlData } = client.storage.from('site-media').getPublicUrl(fullPath);
+            allFiles.push({
+              name: item.name,
+              path: fullPath,
+              folder: f || 'root',
+              size: item.metadata?.size || 0,
+              created_at: item.created_at,
+              publicUrl: urlData.publicUrl
+            });
+          }
+        });
+      }
+    }
+    return { success: true, files: allFiles };
+  } catch (err) {
+    return { success: false, files: [], message: err.message };
+  }
+}
+
+async function deleteSiteMedia(path) {
+  const client = getSupabaseClient();
+  if (!client) return { success: false, message: 'Supabase not connected.' };
+  try {
+    const { error } = await client.storage.from('site-media').remove([path]);
+    if (error) throw error;
+    return { success: true };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+async function upsertProduct(product) {
+  const client = getSupabaseClient();
+  if (!client) return { success: false, message: 'Supabase not connected.' };
+  try {
+    const row = {
+      id: product.id,
+      name: product.name,
+      subtitle: product.subtitle || '',
+      category: product.category,
+      gender: product.gender || 'women',
+      fabric: product.fabric || 'cotton',
+      fabric_label: product.fabricLabel || product.fabric_label || 'Pure Combed Cotton',
+      occasion: product.occasion || 'festive',
+      occasion_label: product.occasionLabel || product.occasion_label || 'Festive & Puja',
+      price: Number(product.price) || 999,
+      original_price: product.originalPrice ? Number(product.originalPrice) : null,
+      rating: Number(product.rating || 4.8),
+      review_count: parseInt(product.reviewCount || 0, 10),
+      badge: product.badge || '',
+      is_sale999: Boolean(product.isSale999),
+      is_new: Boolean(product.isNew),
+      featured: Boolean(product.featured),
+      colors: Array.isArray(product.colors) ? product.colors : [],
+      sizes: Array.isArray(product.sizes) ? product.sizes : ['S', 'M', 'L', 'XL'],
+      images: Array.isArray(product.images) ? product.images : [],
+      description: product.description || '',
+      composition: product.composition || '',
+      care: product.care || '',
+      origin: product.origin || 'Vikamour Atelier, India',
+      stock: parseInt(product.stock || 20, 10)
+    };
+    const { data, error } = await client
+      .from('products')
+      .upsert(row, { onConflict: 'id' })
+      .select()
+      .single();
+    if (error) throw error;
+    return { success: true, data };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+async function deleteProduct(productId) {
+  const client = getSupabaseClient();
+  if (!client) return { success: false, message: 'Supabase not connected.' };
+  try {
+    const { error } = await client.from('products').delete().eq('id', productId);
+    if (error) throw error;
+    return { success: true };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+async function fetchAllOrders() {
+  const client = getSupabaseClient();
+  if (!client) return { success: false, orders: [] };
+  try {
+    const { data, error } = await client
+      .from('orders')
+      .select('*, order_items(*)')
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return { success: true, orders: data || [] };
+  } catch (err) {
+    return { success: false, orders: [], message: err.message };
+  }
+}
+
+async function updateOrderStatus(orderId, status) {
+  const client = getSupabaseClient();
+  if (!client) return { success: false, message: 'Supabase not connected.' };
+  try {
+    const { data, error } = await client
+      .from('orders')
+      .update({ status })
+      .eq('id', orderId)
+      .select()
+      .single();
+    if (error) throw error;
+    return { success: true, data };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+async function fetchNewsletterSubscribers() {
+  const client = getSupabaseClient();
+  if (!client) return { success: false, subscribers: [] };
+  try {
+    const { data, error } = await client
+      .from('newsletter_subscribers')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return { success: true, subscribers: data || [] };
+  } catch (err) {
+    return { success: false, subscribers: [], message: err.message };
+  }
+}
 
 window.handleSaveSupabaseConfig = function() {
   const url = document.getElementById('supabaseUrlInput')?.value.trim();
@@ -703,6 +1035,16 @@ document.addEventListener('DOMContentLoaded', () => {
       switchAccountTab(btn.dataset.accountTab);
     });
   });
+
+  // Immediately check active auth session to reveal Admin Page button when admin is logged in
+  getCustomerSession().then(session => updateAdminUIVisibility(session));
+
+  const client = getSupabaseClient();
+  if (client && client.auth && typeof client.auth.onAuthStateChange === 'function') {
+    client.auth.onAuthStateChange((_event, session) => {
+      updateAdminUIVisibility(session);
+    });
+  }
 });
 
 // -----------------------------------------------------------------------------
@@ -720,6 +1062,20 @@ window.VikamourSupabase = {
   signIn: signInCustomer,
   signOut: signOutCustomer,
   getSession: getCustomerSession,
+  isAdminUser: isAdminUser,
+  resolveLoginIdentifier: resolveLoginIdentifier,
+  updateAdminPassword: updateAdminPassword,
+  updateAdminUIVisibility: updateAdminUIVisibility,
+  fetchSiteSettings: fetchSiteSettings,
+  upsertSiteSetting: upsertSiteSetting,
+  uploadSiteMedia: uploadSiteMedia,
+  listSiteMedia: listSiteMedia,
+  deleteSiteMedia: deleteSiteMedia,
+  upsertProduct: upsertProduct,
+  deleteProduct: deleteProduct,
+  fetchAllOrders: fetchAllOrders,
+  updateOrderStatus: updateOrderStatus,
+  fetchNewsletterSubscribers: fetchNewsletterSubscribers,
   openAccountModal: openAccountModal,
   openOrderTracking: openOrderTrackingModal
 };

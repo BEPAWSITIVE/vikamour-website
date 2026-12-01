@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-ancestors 'self';" />
+  <title>Admin Studio | VIKAMOUR Atelier</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22 fill=%22%23C88D26%22>वी</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="admin-page-body">
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Admin Authentication Gate (Shown when not signed in as admin) -->
+  <div class="admin-gate-wrapper" id="adminLoginGate">
+    <div class="admin-gate-card">
+      <div class="admin-gate-brand">
+        <span class="brand-symbol">वी</span>
+        <span class="brand-divider">|</span>
+        <span class="brand-name">VIKAMOUR</span>
+        <span class="admin-role-chip">ADMIN STUDIO</span>
+      </div>
+
+      <h1 class="admin-gate-title">Atelier Administrator Sign In</h1>
+      <p class="admin-gate-subtitle">
+        Sign in with your Admin ID and password to manage website sections, hero banners, curated images, and catalog products.
+      </p>
+
+      <div id="adminGateAlert" class="admin-alert-box" style="display: none;"></div>
+
+      <form id="adminGateLoginForm">
+        <div class="account-form-group">
+          <label class="account-form-label" for="adminLoginId">Admin ID or Email</label>
+          <input type="text" id="adminLoginId" class="account-form-input" placeholder="admin or admin@vikamour.com" required autocomplete="username" />
+        </div>
+        <div class="account-form-group">
+          <label class="account-form-label" for="adminLoginPassword">Password</label>
+          <input type="password" id="adminLoginPassword" class="account-form-input" placeholder="Enter administrator password" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary" id="adminGateSubmitBtn" style="width: 100%; padding: 0.85rem; margin-top: 0.25rem;">
+          Sign In to Admin Panel &rarr;
+        </button>
+      </form>
+
+      <div class="admin-gate-footer">
+        <a href="index.html" class="admin-back-link">&larr; Return to Vikamour Storefront</a>
+        <button type="button" class="admin-back-link" id="adminGateSignOutNonAdminBtn" style="display: none; border: none; background: transparent; cursor: pointer; color: #DC2626;">
+          Switch Account
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Admin Studio Workspace (Shown only for verified Admin session) -->
+  <div class="admin-workspace" id="adminWorkspace" style="display: none;">
+    
+    <!-- Top Admin Header -->
+    <header class="admin-topbar">
+      <div class="site-container admin-topbar-inner">
+        <div class="admin-topbar-left">
+          <a href="index.html" class="brand-logo" aria-label="Vikamour Storefront">
+            <div class="brand-logo-lockup">
+              <span class="brand-symbol">वी</span>
+              <span class="brand-divider">|</span>
+              <span class="brand-name">VIKAMOUR</span>
+            </div>
+          </a>
+          <span class="admin-topbar-badge">Admin Studio</span>
+        </div>
+
+        <div class="admin-topbar-right">
+          <span class="admin-user-pill" id="adminSignedInEmail">admin@vikamour.com</span>
+          <a href="index.html" class="btn btn-outline btn-sm admin-preview-btn" target="_blank" rel="noopener">
+            View Live Storefront &#8599;
+          </a>
+          <button type="button" class="btn btn-primary btn-sm" id="adminSignOutBtn">
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Admin Body Layout -->
+    <div class="site-container admin-shell">
+      
+      <!-- Sidebar Navigation -->
+      <aside class="admin-sidebar" aria-label="Admin Navigation">
+        <nav class="admin-nav-list">
+          <button type="button" class="admin-nav-tab active" data-admin-tab="sections">
+            <span class="admin-nav-icon">🧩</span>
+            <span>Sections &amp; Banners</span>
+          </button>
+          <button type="button" class="admin-nav-tab" data-admin-tab="media">
+            <span class="admin-nav-icon">🖼️</span>
+            <span>Images &amp; Media Library</span>
+          </button>
+          <button type="button" class="admin-nav-tab" data-admin-tab="products">
+            <span class="admin-nav-icon">👗</span>
+            <span>Catalog &amp; Products</span>
+          </button>
+          <button type="button" class="admin-nav-tab" data-admin-tab="orders">
+            <span class="admin-nav-icon">📦</span>
+            <span>Orders &amp; Subscribers</span>
+          </button>
+          <button type="button" class="admin-nav-tab" data-admin-tab="security">
+            <span class="admin-nav-icon">🔐</span>
+            <span>Admin Security</span>
+          </button>
+        </nav>
+
+        <div class="admin-sidebar-status" id="adminConnectionCard">
+          <div class="status-label">Backend Status</div>
+          <div class="status-value" id="adminSupabaseBadge">Checking Supabase...</div>
+        </div>
+      </aside>
+
+      <!-- Main Admin Content Panels -->
+      <main class="admin-content-area">
+
+        <!-- PANEL 1: SECTIONS & BANNERS -->
+        <section class="admin-panel active" id="panel-sections">
+          <div class="admin-panel-header">
+            <div>
+              <h2 class="admin-panel-heading">Website Sections &amp; Visual Studio</h2>
+              <p class="admin-panel-desc">Select any homepage or shop section to edit headlines, upload new imagery, update links, or toggle visibility live.</p>
+            </div>
+            <div class="admin-header-cta-group">
+              <a href="shop.html" class="btn btn-outline btn-sm" target="_blank" rel="noopener">Preview Shop Page &#8599;</a>
+            </div>
+          </div>
+
+          <div class="admin-sections-layout">
+            <!-- Section Picker List -->
+            <div class="admin-section-picker" id="adminSectionPicker">
+              <!-- Populated by admin.js -->
+            </div>
+
+            <!-- Section Editor Form Area -->
+            <div class="admin-section-editor" id="adminSectionEditor">
+              <!-- Populated by admin.js -->
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 2: IMAGES & MEDIA LIBRARY -->
+        <section class="admin-panel" id="panel-media">
+          <div class="admin-panel-header">
+            <div>
+              <h2 class="admin-panel-heading">Images &amp; Media Library</h2>
+              <p class="admin-panel-desc">Upload new photos to Supabase Cloud Storage (<code>site-media</code> bucket) or quickly inspect &amp; copy hosted image URLs.</p>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <h3 class="admin-card-title">Upload New Image to Atelier Media Bucket</h3>
+            <div class="admin-upload-dropzone">
+              <div class="upload-controls-row">
+                <select id="mediaUploadFolder" class="admin-input" style="max-width: 220px;">
+                  <option value="sections">Folder: Hero &amp; Sections</option>
+                  <option value="lookbook">Folder: Lookbook &amp; Editorial</option>
+                  <option value="products">Folder: Product Garments</option>
+                </select>
+                <input type="file" id="mediaLibraryFileInput" accept="image/jpeg,image/png,image/webp,image/gif" class="admin-file-input" />
+                <button type="button" class="btn btn-primary btn-sm" id="mediaLibraryUploadBtn">Upload Image &uarr;</button>
+              </div>
+              <p class="admin-field-hint">Supports JPG, PNG, WEBP, GIF up to 5 MB. Uploaded images receive a permanent HTTPS CDN link.</p>
+            </div>
+          </div>
+
+          <div class="admin-card" style="margin-top: 1.25rem;">
+            <div class="admin-card-header-row">
+              <h3 class="admin-card-title" style="margin:0;">Active Storefront Images &amp; Uploaded Assets</h3>
+              <button type="button" class="btn btn-outline btn-sm" id="refreshMediaBtn">Refresh Library</button>
+            </div>
+            <div class="admin-media-grid" id="adminMediaGrid">
+              <!-- Populated by admin.js -->
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 3: CATALOG & PRODUCTS -->
+        <section class="admin-panel" id="panel-products">
+          <div class="admin-panel-header">
+            <div>
+              <h2 class="admin-panel-heading">Catalog &amp; Garments Manager</h2>
+              <p class="admin-panel-desc">Update product photos, prices, stock levels, Flat ₹999 tags, or add new festive creations to your live database.</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="addNewProductBtn">+ Add New Product</button>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-products-toolbar">
+              <input type="text" id="adminProductSearch" class="admin-input" placeholder="Search garments by name, category, or ID..." />
+              <span class="admin-count-pill" id="adminProductCountPill">0 products</span>
+            </div>
+
+            <div class="admin-products-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Image</th>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price (INR)</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminProductsTableBody">
+                  <!-- Populated by admin.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Inline Product Editor Drawer / Modal Card -->
+          <div class="admin-card admin-product-editor-card" id="adminProductEditorCard" style="display: none; margin-top: 1.25rem;">
+            <div class="admin-card-header-row">
+              <h3 class="admin-card-title" id="productEditorHeading" style="margin:0;">Edit Product</h3>
+              <button type="button" class="btn btn-outline btn-sm" id="closeProductEditorBtn">Cancel</button>
+            </div>
+
+            <form id="adminProductForm" class="admin-form-grid">
+              <div class="admin-form-field">
+                <label class="admin-label" for="prodId">Product ID *</label>
+                <input type="text" id="prodId" class="admin-input" required placeholder="e.g. vk-set-5" />
+              </div>
+              <div class="admin-form-field">
+                <label class="admin-label" for="prodName">Product Title *</label>
+                <input type="text" id="prodName" class="admin-input" required placeholder="e.g. Royal Bandhani Silk Kurta Set" />
+              </div>
+              <div class="admin-form-field admin-col-span-2">
+                <label class="admin-label" for="prodSubtitle">Subtitle / Craft Line</label>
+                <input type="text" id="prodSubtitle" class="admin-input" placeholder="Short editorial summary" />
+              </div>
+              <div class="admin-form-field">
+                <label class="admin-label" for="prodCategory">Category</label>
+                <select id="prodCategory" class="admin-input">
+                  <option value="kurtas">Kurtas &amp; Kurtis</option>
+                  <option value="ethnic-sets-dupatta">Sets with Dupatta</option>
+                  <option value="ethnic-sets">Ethnic Sets</option>
+                  <option value="co-ords">Co-Ords</option>
+                  <option value="dresses">Festive Maxi Dresses</option>
+                </select>
+              </div>
+              <div class="admin-form-field">
+                <label class="admin-label" for="prodBadge">Badge Label</label>
+                <input type="text" id="prodBadge" class="admin-input" placeholder="e.g. Flat ₹999, Festive Hit, Bestseller" />
+              </div>
+              <div class="admin-form-field">
+                <label class="admin-label" for="prodPrice">Selling Price (₹ INR) *</label>
+                <input type="number" id="prodPrice" class="admin-input" required min="1" />
+              </div>
+              <div class="admin-form-field">
+                <label class="admin-label" for="prodOriginalPrice">Original MRP (₹ INR)</label>
+                <input type="number" id="prodOriginalPrice" class="admin-input" min="0" />
+              </div>
+              <div class="admin-form-field">
+                <label class="admin-label" for="prodFabricLabel">Fabric Label</label>
+                <input type="text" id="prodFabricLabel" class="admin-input" placeholder="e.g. Chanderi Silk Blend" />
+              </div>
+              <div class="admin-form-field">
+                <label class="admin-label" for="prodOccasionLabel">Occasion Label</label>
+                <input type="text" id="prodOccasionLabel" class="admin-input" placeholder="e.g. Wedding &amp; Sangeet" />
+              </div>
+              <div class="admin-form-field">
+                <label class="admin-label" for="prodStock">Stock Quantity</label>
+                <input type="number" id="prodStock" class="admin-input" min="0" value="20" />
+              </div>
+              <div class="admin-form-field admin-checkboxes-row">
+                <label class="admin-checkbox-label"><input type="checkbox" id="prodIsSale999" /> Flat ₹999 Deal</label>
+                <label class="admin-checkbox-label"><input type="checkbox" id="prodIsNew" /> New Arrival</label>
+                <label class="admin-checkbox-label"><input type="checkbox" id="prodFeatured" /> Featured</label>
+              </div>
+              <div class="admin-form-field admin-col-span-2">
+                <label class="admin-label" for="prodImages">Product Images (One URL per line, or upload below)</label>
+                <textarea id="prodImages" class="admin-textarea" rows="3" placeholder="https://..."></textarea>
+                <div class="upload-inline-bar" style="margin-top: 0.5rem;">
+                  <input type="file" id="prodImageUploadInput" accept="image/jpeg,image/png,image/webp,image/gif" class="admin-file-input" />
+                  <button type="button" class="btn btn-outline btn-sm" id="prodImageUploadBtn">Upload &amp; Append Image</button>
+                </div>
+                <div class="prod-image-preview-strip" id="prodImagePreviewStrip"></div>
+              </div>
+              <div class="admin-form-field admin-col-span-2">
+                <label class="admin-label" for="prodDescription">Full Description</label>
+                <textarea id="prodDescription" class="admin-textarea" rows="3"></textarea>
+              </div>
+              <div class="admin-form-field admin-col-span-2" style="display:flex; justify-content:flex-end; gap:0.75rem;">
+                <button type="submit" class="btn btn-primary">Save Product to Catalog &rarr;</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- PANEL 4: ORDERS & SUBSCRIBERS -->
+        <section class="admin-panel" id="panel-orders">
+          <div class="admin-panel-header">
+            <div>
+              <h2 class="admin-panel-heading">Orders &amp; VIP Subscribers</h2>
+              <p class="admin-panel-desc">Track customer orders, update fulfillment statuses, and view Vikamour Atelier newsletter signups.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="refreshOrdersBtn">Refresh Data</button>
+          </div>
+
+          <div class="admin-card">
+            <h3 class="admin-card-title">Customer Orders</h3>
+            <div class="admin-products-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Destination</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="adminOrdersTableBody">
+                  <tr><td colspan="6" style="text-align:center; color:var(--color-muted);">Loading orders...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="admin-card" style="margin-top: 1.25rem;">
+            <h3 class="admin-card-title">Newsletter Subscribers</h3>
+            <div id="adminSubscribersList" class="admin-subscribers-list">
+              <p style="font-size: 0.85rem; color: var(--color-muted);">Loading subscribers...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 5: ADMIN SECURITY -->
+        <section class="admin-panel" id="panel-security">
+          <div class="admin-panel-header">
+            <div>
+              <h2 class="admin-panel-heading">Administrator Security</h2>
+              <p class="admin-panel-desc">Manage your administrator password and inspect live Supabase Row Level Security enforcement.</p>
+            </div>
+          </div>
+
+          <div class="admin-card" style="max-width: 540px;">
+            <h3 class="admin-card-title">Update Administrator Password</h3>
+            <form id="adminChangePasswordForm">
+              <div class="account-form-group">
+                <label class="account-form-label" for="newAdminPassword">New Password (min 8 characters)</label>
+                <input type="password" id="newAdminPassword" class="account-form-input" minlength="8" required placeholder="Enter new strong password" />
+              </div>
+              <div class="account-form-group">
+                <label class="account-form-label" for="confirmAdminPassword">Confirm New Password</label>
+                <input type="password" id="confirmAdminPassword" class="account-form-input" minlength="8" required placeholder="Re-enter new password" />
+              </div>
+              <button type="submit" class="btn btn-primary">Update Password &rarr;</button>
+            </form>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Dependencies & Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+  <script src="products.js"></script>
+  <script src="site-cms.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
