@@ -617,7 +617,7 @@ function renderProducts() {
     return;
   }
 
-  container.innerHTML = state.filteredProducts.map(product => {
+  container.innerHTML = state.filteredProducts.map((product, idx) => {
     const isWishlisted = state.wishlist.includes(product.id);
     const hasDiscount = product.originalPrice && product.originalPrice > product.price;
     const discountPercent = hasDiscount ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0;
@@ -626,7 +626,7 @@ function renderProducts() {
     return `
       <article class="product-card" data-product-id="${product.id}">
         <div class="product-image-container">
-          <img class="product-image-primary" src="${product.images[0]}" alt="${product.name}" loading="lazy" />
+          <img class="product-image-primary" src="${product.images[0]}" alt="${product.name}" loading="${idx < 6 ? 'eager' : 'lazy'}" />
           <img class="product-image-secondary" src="${secondImage}" alt="${product.name} Alternate View" loading="lazy" />
           
           <!-- Badge -->

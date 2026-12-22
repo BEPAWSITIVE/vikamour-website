@@ -888,7 +888,7 @@ function renderProducts() {
 
   if (emptyState) emptyState.style.display = 'none';
 
-  grid.innerHTML = shopState.filteredProducts.map(product => {
+  grid.innerHTML = shopState.filteredProducts.map((product, idx) => {
     const isWishlisted = shopState.wishlist.some(id => id === product.id);
     const discountPercent = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
 
@@ -897,7 +897,7 @@ function renderProducts() {
         
         <!-- Media Wrap -->
         <div class="product-image-container" onclick="openProductModal('${product.id}')">
-          <img class="product-image-primary" src="${product.images[0]}" alt="${product.name}" loading="lazy" />
+          <img class="product-image-primary" src="${product.images[0]}" alt="${product.name}" loading="${idx < 6 ? 'eager' : 'lazy'}" />
           ${product.images[1] ? `<img class="product-image-secondary" src="${product.images[1]}" alt="${product.name} back angle" loading="lazy" />` : ''}
           
           <!-- Badges -->
