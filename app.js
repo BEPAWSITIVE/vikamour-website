@@ -783,8 +783,8 @@ function renderModalDetails(product) {
 
   // Price
   if (priceBox) {
-    const hasDiscount = product.originalPrice && product.originalPrice > product.price;
-    const discountPercent = hasDiscount ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0;
+    const hasDiscount = Number(product.originalPrice) > Number(product.price);
+    const discountPercent = hasDiscount ? Math.round(((Number(product.originalPrice) - Number(product.price)) / Number(product.originalPrice)) * 100) : 0;
     priceBox.innerHTML = `
       <span class="modal-current-price">${formatPrice(product.price)}</span>
       ${hasDiscount ? `

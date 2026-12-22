@@ -799,9 +799,9 @@
           <div class="modal-option-block">
             <div class="option-header">
               <span>Select Size</span>
-              <button class="size-guide-link" onclick="document.getElementById('sizeGuideModal').classList.add('active')">Fit & Size Guide</button>
+              <button class="size-guide-trigger" onclick="document.getElementById('sizeGuideModal').classList.add('active'); document.body.classList.add('modal-open');">Fit & Size Guide</button>
             </div>
-            <div class="modal-size-pills-row" id="modalSizeOptions"></div>
+            <div class="modal-size-chips" id="modalSizeOptions"></div>
           </div>
 
           <div style="margin: 1.5rem 0 1rem;">

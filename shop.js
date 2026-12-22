@@ -890,7 +890,8 @@ function renderProducts() {
 
   grid.innerHTML = shopState.filteredProducts.map((product, idx) => {
     const isWishlisted = shopState.wishlist.some(id => id === product.id);
-    const discountPercent = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
+    const hasDiscount = Number(product.originalPrice) > Number(product.price);
+    const discountPercent = hasDiscount ? Math.round(((Number(product.originalPrice) - Number(product.price)) / Number(product.originalPrice)) * 100) : 0;
 
     return `
       <article class="product-card" data-product-id="${product.id}">
@@ -939,7 +940,7 @@ function renderProducts() {
           <!-- Price Row -->
           <div class="product-price-row">
             <span class="product-current-price">${formatPrice(product.price)}</span>
-            ${product.originalPrice ? `<span class="product-original-price">${formatPrice(product.originalPrice)}</span>` : ''}
+            ${hasDiscount ? `<span class="product-original-price">${formatPrice(product.originalPrice)}</span>` : ''}
           </div>
 
           <!-- Rating Stars -->
@@ -1384,16 +1385,21 @@ function renderModalDetails(product) {
   if (mainImg) mainImg.src = product.images[shopState.modalActiveImageIndex] || product.images[0];
 
   if (priceBox) {
+    const hasDiscount = Number(product.originalPrice) > Number(product.price);
+    const discountPercent = hasDiscount ? Math.round(((Number(product.originalPrice) - Number(product.price)) / Number(product.originalPrice)) * 100) : 0;
     priceBox.innerHTML = `
-      <span class="modal-price-current">${formatPrice(product.price)}</span>
-      ${product.originalPrice ? `<span class="modal-price-original">${formatPrice(product.originalPrice)}</span>` : ''}
+      <span class="modal-current-price">${formatPrice(product.price)}</span>
+      ${hasDiscount ? `
+        <span class="modal-original-price">${formatPrice(product.originalPrice)}</span>
+        <span class="modal-save-pill">Save ${discountPercent}%</span>
+      ` : ''}
     `;
   }
 
   // Thumbnails
   if (thumbsStrip) {
     thumbsStrip.innerHTML = product.images.map((img, idx) => `
-      <button class="modal-thumb-btn ${idx === shopState.modalActiveImageIndex ? 'active' : ''}" onclick="switchModalImage(${idx})">
+      <button class="modal-thumb ${idx === shopState.modalActiveImageIndex ? 'active' : ''}" onclick="switchModalImage(${idx})">
         <img src="${img}" alt="${product.name} angle ${idx + 1}" />
       </button>
     `).join('');
@@ -1403,17 +1409,17 @@ function renderModalDetails(product) {
   if (colorName) colorName.textContent = shopState.modalSelectedColor.name;
   if (colorSwatches) {
     colorSwatches.innerHTML = product.colors.map(c => `
-      <button class="modal-color-swatch-btn ${c.name === shopState.modalSelectedColor.name ? 'active' : ''}" 
+      <button class="modal-swatch-item ${c.name === shopState.modalSelectedColor.name ? 'active' : ''}" 
               style="background-color: ${c.hex};" 
               onclick="selectModalColor('${c.name}', '${c.hex}')" 
-              title="${c.name}"></button>
+              title="${c.name}" aria-label="${c.name}"></button>
     `).join('');
   }
 
   // Size Options
   if (sizeOptions) {
     sizeOptions.innerHTML = product.sizes.map(s => `
-      <button class="modal-size-pill ${s === shopState.modalSelectedSize ? 'active' : ''}" onclick="selectModalSize('${s}')">
+      <button class="modal-size-btn ${s === shopState.modalSelectedSize ? 'active' : ''}" onclick="selectModalSize('${s}')">
         ${s}
       </button>
     `).join('');
@@ -1441,7 +1447,7 @@ function switchModalImage(index) {
   if (product) {
     const mainImg = document.getElementById('modalMainImage');
     if (mainImg) mainImg.src = product.images[index];
-    document.querySelectorAll('.modal-thumb-btn').forEach((b, i) => {
+    document.querySelectorAll('.modal-thumb, .modal-thumb-btn').forEach((b, i) => {
       b.classList.toggle('active', i === index);
     });
   }
@@ -1451,14 +1457,14 @@ function selectModalColor(name, hex) {
   shopState.modalSelectedColor = { name, hex };
   const label = document.getElementById('modalSelectedColorName');
   if (label) label.textContent = name;
-  document.querySelectorAll('.modal-color-swatch-btn').forEach(btn => {
+  document.querySelectorAll('.modal-swatch-item, .modal-color-swatch-btn').forEach(btn => {
     btn.classList.toggle('active', btn.getAttribute('title') === name);
   });
 }
 
 function selectModalSize(size) {
   shopState.modalSelectedSize = size;
-  document.querySelectorAll('.modal-size-pill').forEach(btn => {
+  document.querySelectorAll('.modal-size-btn, .modal-size-pill').forEach(btn => {
     btn.classList.toggle('active', btn.textContent.trim() === size);
   });
 }
